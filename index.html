@@ -2422,5 +2422,241 @@ if (!started) renderIntro();
 else if (idx >= ROUTE.length) renderFinish();
 else renderLetter();
 </script>
+<!-- ================== Экран с кодовым словом ================== -->
+<style>
+  html.klock-on, html.klock-on body { overflow: hidden !important; }
+  #klock {
+    position: fixed; inset: 0; z-index: 2147483000; overflow-x: hidden;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 32%, rgba(206,168,102,.10) 0%, rgba(206,168,102,0) 62%),
+      radial-gradient(ellipse 90% 80% at 50% 45%, #16263a 0%, #0c1726 58%, #070f1a 100%);
+    opacity: 1; transition: opacity .32s ease;
+  }
+  #klock.hiding { opacity: 0; }
+  #klock .klock-card {
+    width: min(424px, calc(100vw - 44px)); text-align: center;
+    padding: 34px 30px 30px;
+    border-radius: 18px;
+    border: 1px solid rgba(206,168,102,.22);
+    background: linear-gradient(180deg, rgba(24,39,58,.92), rgba(11,21,36,.96));
+    box-shadow: 0 26px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  #klock .klock-orn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-bottom: 18px;
+  }
+  #klock .klock-orn i {
+    display: block; width: 46px; height: 1px;
+    background: linear-gradient(90deg, rgba(206,168,102,0), rgba(206,168,102,.65));
+  }
+  #klock .klock-orn i:last-child { background: linear-gradient(90deg, rgba(206,168,102,.65), rgba(206,168,102,0)); }
+  #klock h2 {
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    font-weight: 500; font-size: 31px; line-height: 1.15;
+    color: #f7f1e4; letter-spacing: .2px; margin: 0;
+  }
+  #klock .klock-lead {
+    margin: 12px 0 0; font-size: 14.5px; line-height: 1.6;
+    color: #b3bfcd; font-family: Inter, "Segoe UI", Arial, sans-serif; text-wrap: pretty;
+  }
+  #klock .klock-lead b { color: #e4d8c2; font-weight: 500; }
+  #klock form { margin-top: 22px; display: block; }
+  #klock input {
+    width: 100%; padding: 13px 14px;
+    border-radius: 11px;
+    border: 1px solid rgba(206,168,102,.26);
+    background: rgba(255,255,255,.055);
+    color: #f3eee3;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-size: 16px; text-align: center; letter-spacing: .04em;
+    outline: none;
+    transition: border-color .18s, box-shadow .18s, background .18s;
+  }
+  #klock input::placeholder { color: #6f8095; letter-spacing: .02em; }
+  #klock input:focus {
+    border-color: rgba(206,168,102,.75);
+    background: rgba(255,255,255,.075);
+    box-shadow: 0 0 0 3px rgba(206,168,102,.12);
+  }
+  #klock button {
+    width: 100%; margin-top: 10px; padding: 13px 16px;
+    border: 0; border-radius: 11px; cursor: pointer;
+    background: linear-gradient(135deg, #d3a75c, #a87a31);
+    color: #1e1506;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-size: 15px; font-weight: 600; letter-spacing: .02em;
+    box-shadow: 0 8px 22px rgba(0,0,0,.28);
+    transition: filter .18s, transform .18s;
+  }
+  #klock button:hover:not(:disabled) { filter: brightness(1.07); }
+  #klock button:active:not(:disabled) { transform: translateY(1px); }
+  #klock button:disabled { opacity: .72; cursor: default; }
+  #klock .klock-err {
+    display: none; margin: 12px 0 0;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-size: 13.5px; color: #e79c86;
+  }
+  #klock .klock-hint {
+    margin: 18px 0 0;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase;
+    color: #5d6d80;
+  }
+</style>
+
+<div id="klock" role="dialog" aria-modal="true" aria-labelledby="klockTitle">
+  <div class="klock-card">
+    <div class="klock-orn">
+      <i></i>
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#d8b072" stroke-width="1.35" stroke-linecap="round" aria-hidden="true">
+        <rect x="4.6" y="10.4" width="14.8" height="9.8" rx="2.4"></rect>
+        <path d="M8.6 10.4V7.6a3.4 3.4 0 1 1 6.8 0v2.8"></path>
+        <circle cx="12" cy="15" r="1.1" fill="#d8b072" stroke="none"></circle>
+      </svg>
+      <i></i>
+    </div>
+    <h2 id="klockTitle">Письма твоей карты</h2>
+    <p class="klock-lead">Этот подарок открывается кодовым словом. <b>Оно придёт отдельным сообщением.</b></p>
+    <form id="klockForm" autocomplete="off">
+      <input id="klockInput" type="text" placeholder="Кодовое слово" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Кодовое слово">
+      <button id="klockBtn" type="submit">Открыть</button>
+    </form>
+    <p class="klock-err" id="klockErr" role="alert">Не совпало — попробуй ещё раз</p>
+    <p class="klock-hint">Личный подарок</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var LOCK_KEY = "gift_karina_v3_unlocked";
+  var GIFT_HASH = "a5698f6cc57e1608aa846547a23f83ddc5c8ce1df4f2db2adeaef906f1d61c13";
+  var GIFT_SALT = "pisma-tvoey-karty-karina/v1:";
+  var GIFT_ROUNDS = 60000;
+
+  var el = document.getElementById("klock");
+  if (!el) return;
+
+  var already = false;
+  try { already = localStorage.getItem(LOCK_KEY) === "1"; } catch (e) {}
+  if (already) { el.remove(); return; }
+
+  document.documentElement.classList.add("klock-on");
+
+  var norm = function (s) { return (s || "").trim().toLowerCase(); };
+
+  var _rotr = function (x, n) { return ((x >>> n) | (x << (32 - n))) >>> 0; };
+  var _K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function sha256Bytes(bytes) {
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var len = bytes.length, bitLen = len * 8;
+    var padLen = (((len + 9 + 63) >> 6) << 6);
+    var buf = new Uint8Array(padLen);
+    buf.set(bytes); buf[len] = 0x80;
+    var dv = new DataView(buf.buffer);
+    dv.setUint32(padLen - 8, Math.floor(bitLen / 4294967296));
+    dv.setUint32(padLen - 4, bitLen >>> 0);
+    var w = new Uint32Array(64), i, off;
+    for (off = 0; off < padLen; off += 64) {
+      for (i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (i = 16; i < 64; i++) {
+        var x = w[i - 15], y = w[i - 2];
+        var s0 = (_rotr(x, 7) ^ _rotr(x, 18) ^ (x >>> 3)) >>> 0;
+        var s1 = (_rotr(y, 17) ^ _rotr(y, 19) ^ (y >>> 10)) >>> 0;
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = (_rotr(e, 6) ^ _rotr(e, 11) ^ _rotr(e, 25)) >>> 0;
+        var ch = ((e & f) ^ (~e & g)) >>> 0;
+        var t1 = (h + S1 + ch + _K[i] + w[i]) >>> 0;
+        var S0 = (_rotr(a, 2) ^ _rotr(a, 13) ^ _rotr(a, 22)) >>> 0;
+        var mj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+        var t2 = (S0 + mj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var out = new Uint8Array(32), odv = new DataView(out.buffer);
+    for (i = 0; i < 8; i++) odv.setUint32(i * 4, H[i]);
+    return out;
+  }
+
+  function utf8Bytes(str) {
+    if (window.TextEncoder) return new TextEncoder().encode(str);
+    var esc = unescape(encodeURIComponent(str));
+    var arr = new Uint8Array(esc.length);
+    for (var i = 0; i < esc.length; i++) arr[i] = esc.charCodeAt(i);
+    return arr;
+  }
+
+  function keyFingerprint(word) {
+    var d = sha256Bytes(utf8Bytes(GIFT_SALT + norm(word)));
+    for (var i = 1; i < GIFT_ROUNDS; i++) d = sha256Bytes(d);
+    var s = "";
+    for (var j = 0; j < d.length; j++) s += (d[j] < 16 ? "0" : "") + d[j].toString(16);
+    return s;
+  }
+
+  function verifyKey(word) {
+    var fp = keyFingerprint(word);
+    if (fp.length !== GIFT_HASH.length) return false;
+    var diff = 0;
+    for (var i = 0; i < fp.length; i++) diff |= fp.charCodeAt(i) ^ GIFT_HASH.charCodeAt(i);
+    return diff === 0;
+  }
+
+  var input = document.getElementById("klockInput");
+  var btn = document.getElementById("klockBtn");
+  var err = document.getElementById("klockErr");
+  var form = document.getElementById("klockForm");
+  var busy = false;
+
+  function closeLock() {
+    document.documentElement.classList.remove("klock-on");
+    el.classList.add("hiding");
+    setTimeout(function () { el.remove(); }, 340);
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (busy) return;
+    busy = true;
+    btn.disabled = true;
+    btn.textContent = "Проверяю…";
+    err.style.display = "none";
+    setTimeout(function () {
+      var ok = verifyKey(input.value);
+      busy = false;
+      btn.disabled = false;
+      btn.textContent = "Открыть";
+      if (ok) {
+        try { localStorage.setItem(LOCK_KEY, "1"); } catch (e2) {}
+        closeLock();
+      } else {
+        err.style.display = "block";
+        input.select();
+      }
+    }, 30);
+  });
+
+  input.addEventListener("input", function () { err.style.display = "none"; });
+  setTimeout(function () { try { input.focus(); } catch (e3) {} }, 320);
+})();
+</script>
+
 </body>
 </html>
